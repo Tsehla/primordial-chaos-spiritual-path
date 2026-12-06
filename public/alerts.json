@@ -36,7 +36,7 @@
       "popup": false,
       "createdAt": "2026-12-06T20:22:06.252Z",
       "expiresAt": null,
-      "hidden": true
+      "hidden": false
     }
   ]
 }
