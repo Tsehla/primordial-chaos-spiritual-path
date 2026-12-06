@@ -52,7 +52,7 @@ function renderAlertsAdmin(publicDir) {
     ${alerts.length?alerts.slice().reverse().map(a=>`<details style="border-top:1px solid #dce3e9;padding:12px 0"><summary>${escapeHTML(a.title)} · ${escapeHTML(a.scope)} · ${a.hidden?'Hidden':'Published'}</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(a.message)}</p>${a.url?`<p><a href="${escapeHTML(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(a.linkLabel||'Open link')}</a></p>`:''}<p class="note">${escapeHTML(a.level)} · ${a.popup?'Popup + inbox':'Inbox'}${a.expiresAt?' · Expires '+escapeHTML(a.expiresAt):''}</p><form method="POST" action="/alerts/${encodeURIComponent(a.id)}/${a.hidden?'restore':'hide'}"><label>Password to ${a.hidden?'restore':'hide'}<input type="password" name="password" required autocomplete="current-password"></label><button type="submit">${a.hidden?'Restore alert':'Hide alert'}</button></form></details>`).join(''):'<p class="note">No alerts yet.</p>'}
     <p><a href="/index.html">Open reading site ↗</a></p></div>`;
 }
-function installAlerts(app, {publicDir, password, appendLog}) {
+function installAlerts(app, {publicDir, password, appendLog, onChange = () => {}}) {
   const parser = express.urlencoded({extended: false, limit: '32kb'});
   const auth = (req,res,next) => {
     if (typeof req.body.password !== 'string' || req.body.password !== password) return res.status(401).send('Invalid password. <a href="/#alerts-admin">Back</a>');
@@ -76,6 +76,7 @@ function installAlerts(app, {publicDir, password, appendLog}) {
     const alert = {id:crypto.randomUUID(),title:title.trim(),message:message.trim(),url,linkLabel:linkLabel.trim()||'Open link',level,scope,popup:req.body.popup==='on',createdAt:new Date().toISOString(),expiresAt};
     alerts.push(alert);writeAlerts(publicDir,alerts);
     appendLog({time:alert.createdAt,action:'publish-alert',alertId:alert.id});
+    onChange();
     res.redirect(303,'/#alerts-admin');
   });
   app.post('/alerts/:id/:action', parser, auth, (req,res) => {
@@ -83,7 +84,7 @@ function installAlerts(app, {publicDir, password, appendLog}) {
     const alerts=readAlerts(publicDir),alert=alerts.find(a=>a.id===req.params.id);
     if(!alert)return res.status(404).send('Alert not found.');
     alert.hidden=req.params.action==='hide';
-    writeAlerts(publicDir,alerts);appendLog({time:new Date().toISOString(),action:alert.hidden?'hide-alert':'restore-alert',alertId:alert.id});res.redirect(303,'/#alerts-admin');
+    writeAlerts(publicDir,alerts);appendLog({time:new Date().toISOString(),action:alert.hidden?'hide-alert':'restore-alert',alertId:alert.id});onChange();res.redirect(303,'/#alerts-admin');
   });
 }
 module.exports={installAlerts,renderAlertsAdmin,readAlerts};

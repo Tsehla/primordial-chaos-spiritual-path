@@ -49,7 +49,18 @@ function appendLog(entry) {
   fs.writeFileSync(LOGS_FILE, JSON.stringify(logs, null, 2));
 }
 
-installAlerts(app, { publicDir: PUBLIC_DIR, password: PASSWORD, appendLog });
+// Serialize article and alert updates so Git operations cannot overlap.
+let gitUpdates = Promise.resolve();
+function triggerAutoCommit() {
+  gitUpdates = gitUpdates.then(() => new Promise(resolve => {
+    exec('git add . && git commit -m "Auto: content update" && git push', { cwd: __dirname }, err => {
+      if (err) console.error('Automatic content commit/push failed:', err.message);
+      resolve();
+    });
+  }));
+}
+
+installAlerts(app, { publicDir: PUBLIC_DIR, password: PASSWORD, appendLog, onChange: triggerAutoCommit });
 
 // Home: Show form
 app.get('/', (req, res) => {
@@ -276,9 +287,7 @@ app.post('/submit', upload.fields([{ name: 'images' }, { name: 'files' }]), asyn
   // Git push if no error
   let gitMsg = '';
   if (!error) {
-    exec('git add . && git commit -m "Auto: content update" && git push', { cwd: __dirname }, (err, stdout, stderr) => {
-      // Optionally log git output/errors
-    });
+    triggerAutoCommit();
     gitMsg = `<div style="color:green;margin-top:1em;">Git push triggered.</div>`;
   }
 
