@@ -6,6 +6,19 @@ const express = require('express');
 const SCOPES = ['all', 'index.html', 'ancient.html', 'direct.html', 'etc.html'];
 const LEVELS = ['info', 'important', 'warning'];
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalizeAlertURL(value) {
+  if(value===undefined||value==='')return null;
+  if(typeof value!=='string'||value.length>2048)throw new Error('Invalid URL');
+  let text=value.trim();if(!text)return null;
+  if(/\s/.test(text))throw new Error('Invalid URL');
+  if(!/^https?:\/\//i.test(text)){
+    if(!/^(?:www\.)?[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(text))throw new Error('Use an HTTP or HTTPS URL');
+    text='https://'+text;
+  }
+  const url=new URL(text);
+  if(!['http:','https:'].includes(url.protocol)||!url.hostname||url.username||url.password)throw new Error('Invalid URL');
+  return url.href;
+}
 function readAlerts(publicDir) {
   const file = path.join(publicDir, 'alerts.json');
   if (!fs.existsSync(file)) return [];
@@ -22,10 +35,12 @@ function writeAlerts(publicDir, alerts) {
 function renderAlertsAdmin(publicDir) {
   const alerts = readAlerts(publicDir);
   return `<div class="form-container" id="alerts-admin"><h2>Alerts &amp; announcements</h2>
-    <p class="note">Messages appear in the site's Alerts inbox. Optional popups appear once per browser. Message text is displayed as plain text.</p>
+    <p class="note">Messages appear in the site's Alerts inbox. Optional popups appear once per browser. URLs in messages become clickable links. You can also add a separate link below.</p>
     <form method="POST" action="/alerts">
       <label>Alert title<input name="title" type="text" maxlength="120" required></label>
-      <label>Message<textarea name="message" rows="5" maxlength="8000" required></textarea></label>
+      <label>Message (optional when a URL is provided)<textarea name="message" rows="5" maxlength="8000"></textarea></label>
+      <label>URL (optional)<input name="url" type="text" inputmode="url" maxlength="2048" placeholder="https://example.com or www.example.com"></label>
+      <label>Link label (optional)<input name="linkLabel" type="text" maxlength="80" placeholder="Open link"></label>
       <label>Message type<select name="level"><option value="info">Information</option><option value="important">Important</option><option value="warning">Warning</option></select></label>
       <label>Show on<select name="scope">${SCOPES.map(s=>`<option value="${s}">${s==='all'?'All reading pages':s}</option>`).join('')}</select></label>
       <label><input name="popup" type="checkbox"> Also show as a popup</label>
@@ -34,7 +49,7 @@ function renderAlertsAdmin(publicDir) {
       <button type="submit">Publish alert</button>
     </form>
     <h3>Saved alerts (${alerts.length})</h3>
-    ${alerts.length?alerts.slice().reverse().map(a=>`<details style="border-top:1px solid #dce3e9;padding:12px 0"><summary>${escapeHTML(a.title)} · ${escapeHTML(a.scope)} · ${a.hidden?'Hidden':'Published'}</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(a.message)}</p><p class="note">${escapeHTML(a.level)} · ${a.popup?'Popup + inbox':'Inbox'}${a.expiresAt?' · Expires '+escapeHTML(a.expiresAt):''}</p><form method="POST" action="/alerts/${encodeURIComponent(a.id)}/${a.hidden?'restore':'hide'}"><label>Password to ${a.hidden?'restore':'hide'}<input type="password" name="password" required autocomplete="current-password"></label><button type="submit">${a.hidden?'Restore alert':'Hide alert'}</button></form></details>`).join(''):'<p class="note">No alerts yet.</p>'}
+    ${alerts.length?alerts.slice().reverse().map(a=>`<details style="border-top:1px solid #dce3e9;padding:12px 0"><summary>${escapeHTML(a.title)} · ${escapeHTML(a.scope)} · ${a.hidden?'Hidden':'Published'}</summary><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(a.message)}</p>${a.url?`<p><a href="${escapeHTML(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(a.linkLabel||'Open link')}</a></p>`:''}<p class="note">${escapeHTML(a.level)} · ${a.popup?'Popup + inbox':'Inbox'}${a.expiresAt?' · Expires '+escapeHTML(a.expiresAt):''}</p><form method="POST" action="/alerts/${encodeURIComponent(a.id)}/${a.hidden?'restore':'hide'}"><label>Password to ${a.hidden?'restore':'hide'}<input type="password" name="password" required autocomplete="current-password"></label><button type="submit">${a.hidden?'Restore alert':'Hide alert'}</button></form></details>`).join(''):'<p class="note">No alerts yet.</p>'}
     <p><a href="/index.html">Open reading site ↗</a></p></div>`;
 }
 function installAlerts(app, {publicDir, password, appendLog}) {
@@ -45,8 +60,10 @@ function installAlerts(app, {publicDir, password, appendLog}) {
   };
   app.get('/alerts.json', (req,res) => {res.set('Cache-Control','no-store');res.json({version:1,alerts:readAlerts(publicDir).filter(a=>a.hidden!==true)});});
   app.post('/alerts', parser, auth, (req,res) => {
-    const {title,message,level,scope,expires} = req.body;
-    if (typeof title!=='string'||!title.trim()||title.length>120||typeof message!=='string'||!message.trim()||message.length>8000||!LEVELS.includes(level)||!SCOPES.includes(scope)) return res.status(400).send('Invalid alert fields. <a href="/#alerts-admin">Back</a>');
+    const {title,level,scope,expires} = req.body;
+    const message=req.body.message??'';let url;try{url=normalizeAlertURL(req.body.url);}catch{return res.status(400).send('Enter a valid HTTP or HTTPS URL. <a href="/#alerts-admin">Back</a>');}
+    const linkLabel=req.body.linkLabel??'';
+    if (typeof title!=='string'||!title.trim()||title.length>120||typeof message!=='string'||(!message.trim()&&!url)||message.length>8000||typeof linkLabel!=='string'||linkLabel.length>80||!LEVELS.includes(level)||!SCOPES.includes(scope)) return res.status(400).send('Invalid alert fields. <a href="/#alerts-admin">Back</a>');
     let expiresAt = null;
     if (expires) {
       if (typeof expires!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(expires)) return res.status(400).send('Invalid expiry date.');
@@ -56,7 +73,7 @@ function installAlerts(app, {publicDir, password, appendLog}) {
     }
     const alerts = readAlerts(publicDir);
     if(alerts.length>=200)return res.status(400).send('Saved alert limit reached (200).');
-    const alert = {id:crypto.randomUUID(),title:title.trim(),message:message.trim(),level,scope,popup:req.body.popup==='on',createdAt:new Date().toISOString(),expiresAt};
+    const alert = {id:crypto.randomUUID(),title:title.trim(),message:message.trim(),url,linkLabel:linkLabel.trim()||'Open link',level,scope,popup:req.body.popup==='on',createdAt:new Date().toISOString(),expiresAt};
     alerts.push(alert);writeAlerts(publicDir,alerts);
     appendLog({time:alert.createdAt,action:'publish-alert',alertId:alert.id});
     res.redirect(303,'/#alerts-admin');

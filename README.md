@@ -18,3 +18,5 @@ Admin **Hide alert** retains the message and removes it from the published inbox
 Ancient, Direct, and Etc. now show **V2 — Current collection** first and **V1 — Earlier collection** below it. Existing article text stays in V1, initially collapsed. Readers can open either parent; article links and Continue reveal the appropriate parent automatically. Each browser remembers parent expansion with the rest of its reading settings.
 
 The submission form's **Parent collection** defaults to **V2**. Choose V1 or Both when needed; Top/Bottom applies inside each chosen parent. Submissions to Both share their text and media but have separate stable article links for each version. New versioned submissions do not change old V1 link IDs. The home page is unchanged because it has no article collection.
+
+Alerts recognize HTTP(S) and `www.` links in message text. The admin form also accepts an optional URL and link label; when a URL is supplied the message body is optional. Separate URLs accept HTTP(S), with HTTPS added to a bare domain.
