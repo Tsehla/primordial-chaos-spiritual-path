@@ -1,11 +1,12 @@
 {
-  "heading": "",
-  "text": "Some stuff usefull maybe probably ",
-  "images": [],
-  "files": [
-    "Western Ideals Versus African Communitarianism_1794776943560-5bcef67a.PDF"
+  "heading": "test top v2",
+  "text": "test top",
+  "images": [
+    "Screenshot from 2026-12-06 21-26-02_1796586362175-fac24532.png"
   ],
+  "files": [],
   "target": "ancient.html",
-  "position": "bottom",
-  "timestamp": "11/15/2026, 11:09:04 PM"
+  "parent": "v2",
+  "position": "top",
+  "timestamp": "12/6/2026, 9:46:02 PM"
 }
