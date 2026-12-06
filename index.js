@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { exec } = require('child_process');
+const { installAlerts, renderAlertsAdmin } = require('./alerts-routes');
 const app = express();
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -33,7 +34,7 @@ const upload = multer({ storage });
 // Helper: Get .html files in /public except index.html
 function getHtmlFiles() {
   return fs.readdirSync(PUBLIC_DIR)
-    .filter(f => f.endsWith('.html') && f !== 'index.html');
+    .filter(f => f.endsWith('.html') && f !== 'index.html' && f !== 'offline.html');
 }
 
 // Helper: Append log to logs.json, keep max 1000
@@ -46,6 +47,8 @@ function appendLog(entry) {
   if (logs.length > 1000) logs = logs.slice(-1000);
   fs.writeFileSync(LOGS_FILE, JSON.stringify(logs, null, 2));
 }
+
+installAlerts(app, { publicDir: PUBLIC_DIR, password: PASSWORD, appendLog });
 
 // Home: Show form
 app.get('/', (req, res) => {
@@ -144,7 +147,7 @@ app.get('/', (req, res) => {
     </head>
     <body>
       <div class="form-container">
-        <h2>Ancient Spiritual path : Submit Content</h2>
+        <h2>Ancient Spiritual path : Submit Content</h2><p><a href="/#alerts-admin">Create an alert ↓</a> · <a href="/index.html">Open reading site ↗</a></p>
         <form method="POST" enctype="multipart/form-data" action="/submit">
           <label>Heading:
             <input name="heading" type="text" maxlength="120" autocomplete="off" />
@@ -177,6 +180,7 @@ app.get('/', (req, res) => {
           <button type="submit">Save</button>
         </form>
       </div>
+      ${renderAlertsAdmin(PUBLIC_DIR)}
       <div class="quick-links">
         <b>Quick View:</b>
         ${htmlFiles.map(f => `<a href="/${f}" target="_blank">${f}</a>`).join('')}

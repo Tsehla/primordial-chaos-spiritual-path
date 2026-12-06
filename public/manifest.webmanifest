@@ -1,0 +1,22 @@
+{
+  "id": "/index.html",
+  "name": "Primordial Chaos — Spiritual Path",
+  "short_name": "Primordial Chaos",
+  "description": "Your reading space: explore, pin entries, and keep your place.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121b27",
+  "theme_color": "#121b27",
+  "lang": "en",
+  "icons": [
+    {"src":"/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Ancient path","url":"/ancient.html"},
+    {"name":"Direct / Short-cut","url":"/direct.html"},
+    {"name":"Other reflections","url":"/etc.html"}
+  ]
+}
