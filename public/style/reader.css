@@ -381,3 +381,14 @@ html:not(.reader-sidebar-collapsed) .reading-sidebar nav a[aria-current=page]>.s
 @keyframes reader-logo-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:720px){#reading-logo-info,#reading-logo-info .reading-mark{width:36px;height:36px}#reading-logo-info{flex-basis:36px}.reading-brand-group{gap:10px}}
 @media(prefers-reduced-motion:reduce){#reading-logo-info{transition:none}#reading-logo-toast{animation:none}}
+
+/* Classic collection controls sit below the introduction and use its palette. */
+html[data-reader-theme=classic] body>section>#important-btn{float:none!important;display:inline-block;margin:0 0 16px!important;padding:4px 0!important;color:#ff5858!important}
+html[data-reader-theme=classic] body>section .reading-toolbar{--r-bg:#080a0d;--r-card:#11141b;--r-fg:#c7ecec;--r-line:#3f3a48;--r-accent:#c993dd;clear:both;width:100%;box-sizing:border-box;margin:12px 0 16px;padding:18px;background:#07090ee8;border:1px solid #72508280;border-radius:10px;box-shadow:0 4px 20px #0002}
+html[data-reader-theme=classic] .reading-toolbar>div:first-child .reading-eyebrow{color:#ffe066;opacity:.85}
+html[data-reader-theme=classic] .reading-toolbar>div:first-child p{color:#a3b4ba;opacity:1}
+html[data-reader-theme=classic] .reading-toolbar .reading-search,html[data-reader-theme=classic] .reading-toolbar .reading-filter,html[data-reader-theme=classic] .reading-toolbar .reading-progress-filter select{border-color:#4b3e58;background:#12101ae8;border-radius:7px;color:#c9eeee}
+html[data-reader-theme=classic] .reading-toolbar .reading-search>svg{color:aqua}
+html[data-reader-theme=classic] .reading-toolbar .reading-search input::placeholder{color:#a7b9bc;opacity:.85}
+html[data-reader-theme=classic] .reading-toolbar .reading-filter:has(input:checked){border-color:#b780d3;background:#25162f}
+html[data-reader-theme=classic] .reading-toolbar .reading-filter input:checked~.reading-filter-switch{background:#c993dd}
