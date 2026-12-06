@@ -22,7 +22,21 @@
       "scope": "all",
       "popup": false,
       "createdAt": "2026-12-06T19:44:57.130Z",
-      "expiresAt": null
+      "expiresAt": null,
+      "hidden": true
+    },
+    {
+      "id": "4820465a-3520-4859-91c0-df2332d718cf",
+      "title": "V2 : is where I am, v1 is where i started, read link article for deaper details.",
+      "message": "V2 : is where I am, v1 is where i started, read link article for deaper details. \r\n\r\nWhere i am means i can see clearer where i have been hence what i say will be based on that.\r\n\r\nPS . ill probably will not say much, thats because its not necessary, the idea now is for people to go enter spirit world themselves, path is there, both version are same thing en will get you there. lol a lot of things are happening that i could share but nah, they not too important in bigger scare of thing en neither will i spend my time typing, what a nonesense en i ant doing it, everythig should just going in en find thigs out themselves",
+      "url": "http://129.151.160.170:8082/ancient.html?article=reading-entry-075d20b2-f3e2-420a-a715-93971462757a-v2",
+      "linkLabel": "Open link",
+      "level": "important",
+      "scope": "all",
+      "popup": false,
+      "createdAt": "2026-12-06T20:22:06.252Z",
+      "expiresAt": null,
+      "hidden": true
     }
   ]
 }
