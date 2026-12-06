@@ -8,7 +8,7 @@ Run `node index.js` and open `/` for the existing content form. The **Alerts & a
 
 Readers can install from **Reader → Install app**, or their browser's install/Add to Home Screen menu. Use HTTPS in production; localhost also works for development. The app launches `/index.html`, never the submission form. The service worker caches the four reading pages and UI assets, uses the network first for fresh content, and excludes submission forms, POST requests, and media attachments. Reading progress and pins stay in local browser storage; use reader backups to move them across devices. This does not back up media for offline use.
 
-Serve `public/` at the domain root. If changing the service worker's offline asset list, increment its cache version. Run `npm test` for alerts and offline-cache checks. Test actual installation in a supported browser after deployment.
+Serve `public/` at the domain root or under a GitHub Pages project path. Asset links, alerts, installation, and offline caching resolve within that site directory. If changing the service worker's offline asset list, increment its cache version. Run `npm test` for alerts and offline-cache checks. Test actual installation in a supported browser after deployment.
 
 Admin **Hide alert** retains the message and removes it from the published inbox. **Restore alert** makes it visible again. The reader-side Hide control affects only that browser. No admin action permanently deletes an alert.
 
