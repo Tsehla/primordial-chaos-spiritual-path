@@ -9,17 +9,8 @@
       "scope": "all",
       "popup": false,
       "createdAt": "2026-12-06T19:01:03.942Z",
-      "expiresAt": null
-    },
-    {
-      "id": "f75de193-e602-41a1-abaa-0ea02438ced3",
-      "title": "test 2",
-      "message": "this is 2",
-      "level": "important",
-      "scope": "all",
-      "popup": false,
-      "createdAt": "2026-12-06T19:02:05.126Z",
-      "expiresAt": null
+      "expiresAt": null,
+      "hidden": true
     }
   ]
 }

@@ -4,8 +4,10 @@ spirituality alternate ancient path that should have been taken from beginning b
 
 ## Alerts and installation
 
-Run `node index.js` and open `/` for the existing content form. The **Alerts & announcements** form below it creates plain-text messages using the same `FORM_PASSWORD`. Choose a reading page or all pages, an optional popup, and an optional expiry. Alerts appear in the site's **Alerts** inbox; popup read state is local to each browser. Publishing/removing alerts updates `public/alerts.json` locally. Deploy that file with your normal deployment process to update a separately hosted static site. No browser push-notification service is used.
+Run `node index.js` and open `/` for the existing content form. The **Alerts & announcements** form below it creates plain-text messages using the same `FORM_PASSWORD`. Choose a reading page or all pages, an optional popup, and an optional expiry. Alerts appear in the site's **Alerts** inbox; popup read state is local to each browser. Publishing/hiding/restoring alerts updates `public/alerts.json` locally. Deploy that file with your normal deployment process to update a separately hosted static site. No browser push-notification service is used.
 
 Readers can install from **Reader → Install app**, or their browser's install/Add to Home Screen menu. Use HTTPS in production; localhost also works for development. The app launches `/index.html`, never the submission form. The service worker caches the four reading pages and UI assets, uses the network first for fresh content, and excludes submission forms, POST requests, and media attachments. Reading progress and pins stay in local browser storage; use reader backups to move them across devices. This does not back up media for offline use.
 
 Serve `public/` at the domain root. If changing the service worker's offline asset list, increment its cache version. Run `npm test` for alerts and offline-cache checks. Test actual installation in a supported browser after deployment.
+
+Admin **Hide alert** retains the message and removes it from the published inbox. **Restore alert** makes it visible again. The reader-side Hide control affects only that browser. No admin action permanently deletes an alert.
