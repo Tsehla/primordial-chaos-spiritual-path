@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+<defs><radialGradient id="sky"><stop stop-color="#02030b"/><stop offset=".65" stop-color="#070c21"/><stop offset="1" stop-color="#1b3150"/></radialGradient><radialGradient id="halo"><stop offset=".58" stop-color="#86bcff" stop-opacity="0"/><stop offset=".8" stop-color="#759cff" stop-opacity=".3"/><stop offset="1" stop-color="#759cff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="40" cy="40" r="39" fill="url(#halo)"/>
+<circle cx="40" cy="40" r="32" fill="url(#sky)" stroke="#8eafda" stroke-opacity=".5" stroke-width=".8"/>
+<g fill="#e2eeff"><circle cx="25" cy="22" r="1"/><circle cx="46" cy="16" r=".7"/><circle cx="58" cy="28" r="1.1"/><circle cx="19" cy="42" r=".65"/><circle cx="57" cy="52" r=".7"/><circle cx="35" cy="63" r="1"/><circle cx="26" cy="53" r=".6"/><circle cx="65" cy="39" r=".6"/><circle cx="39" cy="25" r=".45"/><circle cx="48" cy="59" r=".45"/></g>
+<path d="M29 28v8m-4-4h8" stroke="#b9dfff" stroke-width=".9" stroke-linecap="round"/>
+<path d="M53 38v6m-3-3h6" stroke="#b9dfff" stroke-width=".8" stroke-linecap="round"/>
+<circle cx="40" cy="42" r="10" fill="#02040b"/>
+<path d="M33 49c9 5 18-1 18-10" stroke="#6d91ca" stroke-opacity=".5" stroke-width=".7" stroke-linecap="round"/>
+</svg>
