@@ -1,12 +1,12 @@
 {
-  "heading": "test top v2",
-  "text": "test top",
+  "heading": "test bottom v2",
+  "text": "test bottom",
   "images": [
-    "Screenshot from 2026-12-06 21-26-02_1796586362175-fac24532.png"
+    "Screenshot from 2026-12-06 21-26-02_1796586390913-1a7c2ef1.png"
   ],
   "files": [],
   "target": "ancient.html",
   "parent": "v2",
-  "position": "top",
-  "timestamp": "12/6/2026, 9:46:02 PM"
+  "position": "bottom",
+  "timestamp": "12/6/2026, 9:46:30 PM"
 }
