@@ -4,6 +4,7 @@ const KEY='primordial-reader-v1', themes=['classic','paper','midnight','forest']
 let state={version:1,theme:'classic',size:18,width:800,motion:false,pages:{},pins:[]};
 try { const saved=JSON.parse(localStorage.getItem(KEY)); if(saved && saved.version===1) state={...state,...saved}; } catch {}
 const path=location.pathname.split('/').pop()||'index.html';
+document.documentElement.classList.toggle('reader-home',path==='index.html');
 const allowed=['index.html','ancient.html','direct.html','etc.html'];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{status('Browser storage unavailable. Export a backup to keep your progress.');}};
 function apply(){document.documentElement.dataset.readerTheme=themes.includes(state.theme)?state.theme:'classic';document.documentElement.style.setProperty('--reader-size',state.size+'px');document.documentElement.style.setProperty('--reader-width',state.width+'px');document.documentElement.classList.toggle('reader-still',state.motion);}
@@ -87,6 +88,15 @@ function followHash(){const requested=location.hash.slice(1)||new URL(location.h
 // The enhanced layout is separate from the original page and hidden in Classic.
 const layout=document.createElement('div');layout.id='reading-layout';layout.innerHTML=`<header class="reading-topbar"><a class="reading-brand" href="index.html"><img class="reading-mark" src="/media/starry-void.svg" alt="" width="48" height="48"><span>Primordial Chaos<small>A SPACE TO EXPLORE</small></span></a><div class="reading-toplinks"><a href="ancient.html">Ancient</a><a href="direct.html">Direct</a><a href="etc.html">Etc.</a></div></header><aside class="reading-sidebar"><span class="reading-eyebrow">YOUR EXPLORATION</span><nav aria-label="Reading paths"><a href="index.html"><span>⌂</span> Home</a><a href="ancient.html"><span>01</span> Ancient path</a><a href="direct.html"><span>02</span> Direct / Short-cut</a><a href="etc.html"><span>03</span> Other reflections</a></nav><div class="reading-sidecard"><span class="reading-eyebrow">YOUR READING JOURNEY</span><strong>A little further,<br>each time.</strong><div class="reading-side-progress"><span id="sidebar-progress-label">Your place is saved</span><progress id="sidebar-progress" max="100" value="0" aria-label="Reading progress"></progress></div><p id="sidebar-current">Choose a path and make yourself at home.</p><button id="layout-resume">Continue reading <span aria-hidden="true">↗</span></button></div><div class="reading-sidebottom"><span class="reading-eyebrow">YOUR SPACE</span><button id="layout-pins"><span class="sidebar-tool-icon" aria-hidden="true">◇</span> Pinned entries <span class="sidebar-tool-arrow" aria-hidden="true">↗</span></button><button id="layout-settings"><span class="sidebar-tool-icon" aria-hidden="true">☷</span> Appearance & backup <span class="sidebar-tool-arrow" aria-hidden="true">↗</span></button><small><span aria-hidden="true">●</span> Saved on this browser</small></div></aside>`;
 document.body.prepend(layout);
+const atmosphere=document.createElement('div');atmosphere.id='reader-atmosphere';atmosphere.setAttribute('aria-hidden','true');document.body.prepend(atmosphere);
+if(path==='index.html'){
+ const menu=document.createElement('button');menu.id='reader-home-menu';menu.type='button';menu.textContent='☰ Menu';menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-controls','reading-layout');
+ const setMenu=open=>{document.documentElement.classList.toggle('reader-home-menu-open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'✕ Close menu':'☰ Menu';};
+ menu.onclick=()=>setMenu(!document.documentElement.classList.contains('reader-home-menu-open'));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('reader-home-menu-open')){setMenu(false);menu.focus();}});
+ shell.append(menu);
+}
+
 layout.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===path){a.setAttribute('aria-current','page');}});
 document.getElementById('layout-resume').onclick=()=>{restore();};
 document.getElementById('layout-pins').onclick=()=>{if(state.pins.length>5){openPinTable();return;}toggle(true);$('pins').scrollIntoView({block:'center'});};
@@ -96,12 +106,12 @@ if(content){
  const eyebrow=document.createElement('div');eyebrow.className='reading-kicker';eyebrow.textContent='THE READING ROOM / '+({'ancient.html':'01 — ANCIENT','direct.html':'02 — DIRECT','etc.html':'03 — REFLECTIONS'}[path]||'EXPLORE');content.prepend(eyebrow);
  const tools=document.createElement('div');tools.className='reading-toolbar';tools.innerHTML=`<div><span class="reading-eyebrow">EXPLORE THE COLLECTION</span><p>${entries.length} entries · take them at your own pace</p></div><div class="reading-search-controls"><label class="reading-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" placeholder="Search this collection" aria-label="Search entries"></label><label class="reading-filter"><input type="checkbox"><span class="reading-filter-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5-4 2-3 6-3-3-6 6m6-6-3-3 6-3 2-4Z"/></svg></span><span>Pinned only</span><span class="reading-filter-switch" aria-hidden="true"></span></label></div><p class="reading-search-status" role="status" hidden></p>`;
  if(entries[0])content.insertBefore(tools,entries[0]);else content.append(tools);
- const progressLabel=document.createElement('label');progressLabel.className='reading-progress-filter';progressLabel.textContent='Reading status';const progressSelect=document.createElement('select');progressSelect.setAttribute('aria-label','Filter by reading progress');for(const [value,label]of [['all','All progress'],['new','Not started'],['started','In progress'],['done','Finished / read']]){const option=document.createElement('option');option.value=value;option.textContent=label;progressSelect.append(option);}progressLabel.append(progressSelect);tools.querySelector('.reading-search-controls').append(progressLabel);
+ const progressLabel=document.createElement('label');progressLabel.className='reading-progress-filter';const progressCaption=document.createElement('span');progressCaption.className='reading-filter-caption';progressCaption.textContent='Reading status';progressLabel.append(progressCaption);const progressSelect=document.createElement('select');progressSelect.setAttribute('aria-label','Filter by reading progress');for(const [value,label]of [['all','All progress'],['new','Not started'],['started','In progress'],['done','Finished / read']]){const option=document.createElement('option');option.value=value;option.textContent=label;progressSelect.append(option);}progressLabel.append(progressSelect);tools.querySelector('.reading-search-controls').append(progressLabel);
  const filter=()=>{const q=tools.querySelector('input[type=search]').value.toLocaleLowerCase().trim();const pinned=tools.querySelector('input[type=checkbox]').checked;let visible=0;entries.forEach(d=>{const pct=entryPercent(d),mode=progressSelect.value;const matchesProgress=mode==='all'||mode==='new'&&pct===0||mode==='started'&&pct>0&&pct<100||mode==='done'&&pct===100;const match=matchesProgress&&(!q||d.textContent.toLocaleLowerCase().includes(q))&&(!pinned||state.pins.some(p=>p.path===path&&p.id===d.id));d.hidden=!match;if(match)visible++;});const msg=tools.querySelector('.reading-search-status');msg.hidden=!q&&!pinned&&progressSelect.value==='all';msg.textContent=visible?`${visible} matching entries`:'No matching entries. Try another search or turn off Pinned only.';};
  tools.addEventListener('input',filter);progressSelect.addEventListener('change',filter);
  entries.forEach((d,i)=>{
  const summary=d.querySelector('summary');summary.dataset.readerTitle=summary.textContent.trim();summary.dataset.readingNumber=String(i+1).padStart(2,'0');
- const badge=document.createElement('span');badge.className='reading-percent';summary.append(badge);const bar=document.createElement('div');bar.className='reading-entry-tools';const pin=document.createElement('button'),read=document.createElement('button');
+ const titleSpan=document.createElement('span');titleSpan.className='reading-summary-title';while(summary.firstChild)titleSpan.append(summary.firstChild);summary.append(titleSpan);const badge=document.createElement('span');badge.className='reading-percent';summary.append(badge);const bar=document.createElement('div');bar.className='reading-entry-tools';const pin=document.createElement('button'),read=document.createElement('button');
  const refresh=()=>{const pinned=state.pins.some(p=>p.path===path&&p.id===d.id),done=page().read.includes(d.dataset.readerId);pin.textContent=pinned?'◆ Pinned':'◇ Pin entry';pin.setAttribute('aria-pressed',String(pinned));read.textContent=done?'✓ Read':'Mark as read';read.setAttribute('aria-pressed',String(done));d.classList.toggle('reading-done',done);};
  pin.onclick=()=>{const existing=state.pins.find(p=>p.path===path&&p.id===d.id);if(existing)state.pins=state.pins.filter(p=>p!==existing);else state.pins.push({path,id:d.id,title:summary.dataset.readerTitle||summary.textContent.trim()});save();pins();refresh();filter();};
  read.onclick=()=>{const p=page();p.read=p.read.includes(d.dataset.readerId)?p.read.filter(id=>id!==d.dataset.readerId):[...p.read,d.dataset.readerId];save();refresh();update();filter();};
@@ -180,7 +190,6 @@ function exportPDF(single){
  Promise.race([Promise.all(pending),new Promise(resolve=>setTimeout(resolve,8000))]).then(()=>{frame.contentWindow.addEventListener('afterprint',()=>frame.remove(),{once:true});frame.contentWindow.focus();frame.contentWindow.print();});
 }
 const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.textContent='Export page to PDF';pdfButton.onclick=()=>exportPDF();$('export').before(pdfButton);
-if(content){const pdf=document.createElement('button');pdf.type='button';pdf.className='reading-pdf-button';pdf.textContent='↓ Export PDF';pdf.title='Export matching entries using Save as PDF';pdf.onclick=()=>exportPDF();content.querySelector('.reading-toolbar')?.append(pdf);}
 entries.forEach(d=>{const button=document.createElement('button');button.type='button';button.textContent='Export entry to PDF';button.onclick=()=>exportPDF(d);d.querySelector('.reading-entry-tools')?.append(button);});
 
 // Reader settings use the same atmosphere as the page.
@@ -209,6 +218,23 @@ panel.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')===path)a.s
 const panelBody=document.createElement('div');panelBody.className='reader-panel-body';
 for(const child of [...panel.children])if(child.tagName!=='HEADER')panelBody.append(child);
 panel.append(panelBody);
+// Collapse navigation without losing access to the site header.
+const sidebar=layout.querySelector('.reading-sidebar');sidebar.id='reading-navigation';
+const sidebarToggle=document.createElement('button');sidebarToggle.id='reading-sidebar-toggle';sidebarToggle.type='button';sidebarToggle.setAttribute('aria-controls',sidebar.id);
+const brandGroup=document.createElement('div');brandGroup.className='reading-brand-group';const topbar=layout.querySelector('.reading-topbar'),brand=topbar.querySelector('.reading-brand');brand.before(brandGroup);brandGroup.append(sidebarToggle,brand);
+function setSidebar(collapsed){document.documentElement.classList.toggle('reader-sidebar-collapsed',collapsed);sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');sidebarToggle.title=collapsed?'Expand navigation':'Collapse navigation';sidebarToggle.textContent=collapsed?'☰':'«';try{localStorage.setItem(KEY+'-sidebar',String(collapsed));}catch{}}
+let collapsed=false;try{collapsed=localStorage.getItem(KEY+'-sidebar')==='true';}catch{}setSidebar(collapsed);sidebarToggle.onclick=()=>setSidebar(!document.documentElement.classList.contains('reader-sidebar-collapsed'));
+const important=document.getElementById('important-btn'),noteBox=document.getElementById('popup-box');
+if(important&&noteBox){
+ const noteDialog=document.createElement('dialog');noteDialog.id='reader-note-dialog';noteDialog.setAttribute('aria-labelledby','reader-note-title');
+ const noteHeader=document.createElement('header');noteHeader.className='reader-note-header';const heading=noteBox.querySelector('h2');heading.id='reader-note-title';const close=document.getElementById('popup-close');noteHeader.append(heading,close);
+ const noteBody=document.createElement('div');noteBody.className='reader-note-body';while(noteBox.firstChild)noteBody.append(noteBox.firstChild);noteBox.append(noteHeader,noteBody);noteDialog.append(noteBox);document.body.append(noteDialog);
+ // Original pages install their own click handlers during DOMContentLoaded.
+ queueMicrotask(()=>{important.onclick=()=>noteDialog.showModal();close.onclick=()=>noteDialog.close();});
+ noteDialog.addEventListener('click',e=>{if(e.target===noteDialog)noteDialog.close();});
+ const intro=important.closest('p');if(intro){intro.classList.add('reading-introduction');intro.after(important);intro.querySelectorAll(':scope > br').forEach(br=>br.remove());}
+}
+
 addEventListener('hashchange',followHash);pins();if(followHash()){restoring=false;update();}else restore();
 });
 function status(msg){if(window.readerStatus)window.readerStatus(msg);}
