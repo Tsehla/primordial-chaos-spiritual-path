@@ -99,6 +99,7 @@ if(path==='index.html'){
 
 layout.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')===path){a.setAttribute('aria-current','page');}});
 document.getElementById('layout-resume').onclick=()=>{restore();};
+document.getElementById('layout-pins').title='Pinned entries';document.getElementById('layout-pins').setAttribute('aria-label','Pinned entries');document.getElementById('layout-settings').title='Appearance and backup';document.getElementById('layout-settings').setAttribute('aria-label','Appearance and backup');
 document.getElementById('layout-pins').onclick=()=>{if(state.pins.length>5){openPinTable();return;}toggle(true);$('pins').scrollIntoView({block:'center'});};
 document.getElementById('layout-settings').onclick=()=>toggle(true);
 const content=document.querySelector('body > section');
@@ -220,10 +221,28 @@ for(const child of [...panel.children])if(child.tagName!=='HEADER')panelBody.app
 panel.append(panelBody);
 // Collapse navigation without losing access to the site header.
 const sidebar=layout.querySelector('.reading-sidebar');sidebar.id='reading-navigation';
+sidebar.querySelectorAll('nav a').forEach(a=>{const label=document.createElement('span');label.className='sidebar-nav-label';for(const node of [...a.childNodes])if(node.nodeType===Node.TEXT_NODE)label.append(node);a.append(label);a.title=label.textContent.trim();a.setAttribute('aria-label',label.textContent.trim());});
+
 const sidebarToggle=document.createElement('button');sidebarToggle.id='reading-sidebar-toggle';sidebarToggle.type='button';sidebarToggle.setAttribute('aria-controls',sidebar.id);
-const brandGroup=document.createElement('div');brandGroup.className='reading-brand-group';const topbar=layout.querySelector('.reading-topbar'),brand=topbar.querySelector('.reading-brand');brand.before(brandGroup);brandGroup.append(sidebarToggle,brand);
-function setSidebar(collapsed){document.documentElement.classList.toggle('reader-sidebar-collapsed',collapsed);sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');sidebarToggle.title=collapsed?'Expand navigation':'Collapse navigation';sidebarToggle.textContent=collapsed?'☰':'«';try{localStorage.setItem(KEY+'-sidebar',String(collapsed));}catch{}}
+const brandGroup=document.createElement('div');brandGroup.className='reading-brand-group';const topbar=layout.querySelector('.reading-topbar'),brand=topbar.querySelector('.reading-brand');brand.before(brandGroup);brandGroup.append(brand);shell.append(sidebarToggle);
+function setSidebar(collapsed){document.documentElement.classList.toggle('reader-sidebar-collapsed',collapsed);sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');sidebarToggle.title=collapsed?'Expand navigation':'Collapse navigation';sidebarToggle.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(collapsed?'m8 6 6 6-6 6':'m15 6-6 6 6 6')+'"/></svg>';sidebar.inert=false;try{localStorage.setItem(KEY+'-sidebar',String(collapsed));}catch{}}
 let collapsed=false;try{collapsed=localStorage.getItem(KEY+'-sidebar')==='true';}catch{}setSidebar(collapsed);sidebarToggle.onclick=()=>setSidebar(!document.documentElement.classList.contains('reader-sidebar-collapsed'));
+// Clear, consistently drawn shortcuts with keyboard-friendly rail labels.
+const railSvg=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+sidebar.querySelector('nav a[href="index.html"]>span').innerHTML=railSvg('m3 10 9-7 9 7M5 9v11h14V9M10 20v-7h4v7');
+document.querySelector('#layout-pins .sidebar-tool-icon').innerHTML=railSvg('m16 3 5 5-4 2-3 6-3-3-6 6m6-6-3-3 6-3 2-4Z');
+document.querySelector('#layout-settings .sidebar-tool-icon').innerHTML=railSvg('M4 7h16M4 17h16M8 4v6M16 14v6');
+const railTip=document.createElement('div');railTip.id='reader-rail-tooltip';railTip.setAttribute('role','tooltip');railTip.hidden=true;shell.append(railTip);
+const hideRailTip=()=>{railTip.hidden=true;};
+for(const control of [...sidebar.querySelectorAll('nav a,.reading-sidebottom button'),sidebarToggle]){
+ const show=()=>{if(!document.documentElement.classList.contains('reader-sidebar-collapsed'))return;railTip.textContent=control.getAttribute('aria-label')||control.title;const rect=control.getBoundingClientRect();railTip.hidden=false;railTip.style.left=(rect.right+12)+'px';railTip.style.top=Math.max(8,Math.min(innerHeight-44,rect.top+(rect.height-32)/2))+'px';};
+ control.addEventListener('mouseenter',show);control.addEventListener('mouseleave',hideRailTip);control.addEventListener('focus',show);control.addEventListener('blur',hideRailTip);control.addEventListener('click',hideRailTip);
+}
+sidebar.addEventListener('scroll',hideRailTip,{passive:true});addEventListener('resize',hideRailTip);addEventListener('keydown',e=>{if(e.key==='Escape')hideRailTip();});
+let sidebarScrollTimer;
+try{sidebar.scrollTop=Number(localStorage.getItem(KEY+'-sidebar-scroll'))||0;}catch{}
+sidebar.addEventListener('scroll',()=>{clearTimeout(sidebarScrollTimer);sidebarScrollTimer=setTimeout(()=>{try{localStorage.setItem(KEY+'-sidebar-scroll',String(sidebar.scrollTop));}catch{}},150);},{passive:true});
+
 const important=document.getElementById('important-btn'),noteBox=document.getElementById('popup-box');
 if(important&&noteBox){
  const noteDialog=document.createElement('dialog');noteDialog.id='reader-note-dialog';noteDialog.setAttribute('aria-labelledby','reader-note-title');
