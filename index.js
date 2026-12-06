@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { exec } = require('child_process');
 const { installAlerts, renderAlertsAdmin } = require('./alerts-routes');
+const { insertVersionedEntry } = require('./content-versions');
 const app = express();
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -166,10 +167,17 @@ app.get('/', (req, res) => {
               ${htmlFiles.map(f => `<option value="${f}">${f}</option>`).join('')}
             </select>
           </label>
+          <label>Parent collection:
+            <select name="parent" required>
+              <option value="v2" selected>V2 — Current collection (default)</option>
+              <option value="v1">V1 — Earlier collection</option>
+              <option value="both">Both V2 and V1</option>
+            </select>
+          </label>
           <label>Insert at:
             <select name="position">
-              <option value="top">Below &lt;h1&gt; (top)</option>
-              <option value="bottom">End of section (bottom)</option>
+              <option value="top">Top of selected collection</option>
+              <option value="bottom">Bottom of selected collection</option>
             </select>
           </label>
           <label>Password:
@@ -193,6 +201,7 @@ app.get('/', (req, res) => {
 // Handle form submission
 app.post('/submit', upload.fields([{ name: 'images' }, { name: 'files' }]), async (req, res) => {
   const { heading, text, target, position, password } = req.body;
+  const parent = req.body.parent || 'v2';
   const images = (req.files['images'] || []).map(f => f.filename);
   const files = (req.files['files'] || []).map(f => f.filename);
   const timestamp = new Date().toLocaleString();
@@ -207,6 +216,10 @@ app.post('/submit', upload.fields([{ name: 'images' }, { name: 'files' }]), asyn
       error: 'Invalid password'
     });
     return res.status(401).send('<p style="color:red;">Invalid password.</p><a href="/">Back</a>');
+  }
+
+  if (!getHtmlFiles().includes(target) || !['v1','v2','both'].includes(parent) || !['top','bottom'].includes(position)) {
+    return res.status(400).send('Invalid page, parent collection, or position. <a href="/">Back</a>');
   }
 
   // Compose <details> block with all content inside a single <p>
@@ -228,40 +241,13 @@ app.post('/submit', upload.fields([{ name: 'images' }, { name: 'files' }]), asyn
 
   let details = `<details>\n<summary>${summary}</summary>\n<p>\n${pContent}</p>\n</details>\n`;
 
-  // Edit target HTML: insert inside <section> below <h1> and <p> below h1 if at top, else at end
+  // Insert the article only inside the selected collection parent(s).
   const targetPath = path.join(PUBLIC_DIR, target);
   let html = '';
   let error = null;
   try {
     html = fs.readFileSync(targetPath, 'utf8');
-    // Find <section>...</section>
-    const sectionRegex = /<section([^>]*)>([\s\S]*?)<\/section>/i;
-    const match = html.match(sectionRegex);
-    if (match) {
-      let sectionAttrs = match[1];
-      let sectionContent = match[2];
-      if (position === 'top') {
-        // Find <h1>...</h1> and optional <p> immediately after
-        const h1pRegex = /(<h1[^>]*>[\s\S]*?<\/h1>\s*(<p[^>]*>[\s\S]*?<\/p>\s*)?)/i;
-        if (h1pRegex.test(sectionContent)) {
-          sectionContent = sectionContent.replace(h1pRegex, (m) => m + details);
-        } else {
-          sectionContent = details + sectionContent;
-        }
-      } else {
-        sectionContent = sectionContent + details;
-      }
-      html = html.replace(sectionRegex, `<section${sectionAttrs}>${sectionContent}</section>`);
-    } else {
-      // fallback: just add to body as before
-      html = html.replace(/<\/body>/i, match => {
-        if (position === 'top') {
-          return details + match;
-        } else {
-          return match.replace(/^/, details);
-        }
-      });
-    }
+    html = insertVersionedEntry(html, details, { parent, position });
     fs.writeFileSync(targetPath, html, 'utf8');
   } catch (e) {
     error = e.message;
@@ -269,7 +255,7 @@ app.post('/submit', upload.fields([{ name: 'images' }, { name: 'files' }]), asyn
 
   // Save upload log
   const logObj = {
-    heading, text, images, files, target, position, timestamp
+    heading, text, images, files, target, parent, position, timestamp
   };
   try {
     fs.writeFileSync(

@@ -11,3 +11,10 @@ Readers can install from **Reader → Install app**, or their browser's install/
 Serve `public/` at the domain root. If changing the service worker's offline asset list, increment its cache version. Run `npm test` for alerts and offline-cache checks. Test actual installation in a supported browser after deployment.
 
 Admin **Hide alert** retains the message and removes it from the published inbox. **Restore alert** makes it visible again. The reader-side Hide control affects only that browser. No admin action permanently deletes an alert.
+
+
+## Article collections
+
+Ancient, Direct, and Etc. now show **V2 — Current collection** first and **V1 — Earlier collection** below it. Existing article text stays in V1, initially collapsed. Readers can open either parent; article links and Continue reveal the appropriate parent automatically. Each browser remembers parent expansion with the rest of its reading settings.
+
+The submission form's **Parent collection** defaults to **V2**. Choose V1 or Both when needed; Top/Bottom applies inside each chosen parent. Submissions to Both share their text and media but have separate stable article links for each version. New versioned submissions do not change old V1 link IDs. The home page is unchanged because it has no article collection.
