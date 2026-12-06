@@ -3,14 +3,21 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
+const {internalPath} = require('./public/script/site-links');
 const SCOPES = ['all', 'index.html', 'ancient.html', 'direct.html', 'etc.html'];
 const LEVELS = ['info', 'important', 'warning'];
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PUBLIC_SITE = 'https://tsehla.github.io/primordial-chaos-spiritual-path/';
+// Strip private hosting addresses before any alert is written to public files.
+function publicText(value) {
+  return value.replace(/https?:\/\/(?:129\.151\.160\.170|localhost|127\.0\.0\.1)(?::\d+)?(?=[/\s?#]|$)\/?/gi, PUBLIC_SITE);
+}
 function normalizeAlertURL(value) {
   if(value===undefined||value==='')return null;
   if(typeof value!=='string'||value.length>2048)throw new Error('Invalid URL');
-  let text=value.trim();if(!text)return null;
+  let text=publicText(value.trim());if(!text)return null;
   if(/\s/.test(text))throw new Error('Invalid URL');
+  const internal=internalPath(text);if(internal)return './'+internal;
   if(!/^https?:\/\//i.test(text)){
     if(!/^(?:www\.)?[a-z0-9][a-z0-9.-]*\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(text))throw new Error('Use an HTTP or HTTPS URL');
     text='https://'+text;
@@ -39,7 +46,8 @@ function renderAlertsAdmin(publicDir) {
     <form method="POST" action="/alerts">
       <label>Alert title<input name="title" type="text" maxlength="120" required></label>
       <label>Message (optional when a URL is provided)<textarea name="message" rows="5" maxlength="8000"></textarea></label>
-      <label>URL (optional)<input name="url" type="text" inputmode="url" maxlength="2048" placeholder="https://example.com or www.example.com"></label>
+      <label>URL (optional)<input name="url" type="text" inputmode="url" maxlength="2048" placeholder="Paste an article link or https://example.com"></label>
+      <p class="note">Article links from either site open on the site your reader is using. You can also enter ancient.html?article=… directly.</p>
       <label>Link label (optional)<input name="linkLabel" type="text" maxlength="80" placeholder="Open link"></label>
       <label>Message type<select name="level"><option value="info">Information</option><option value="important">Important</option><option value="warning">Warning</option></select></label>
       <label>Show on<select name="scope">${SCOPES.map(s=>`<option value="${s}">${s==='all'?'All reading pages':s}</option>`).join('')}</select></label>
@@ -73,7 +81,7 @@ function installAlerts(app, {publicDir, password, appendLog, onChange = () => {}
     }
     const alerts = readAlerts(publicDir);
     if(alerts.length>=200)return res.status(400).send('Saved alert limit reached (200).');
-    const alert = {id:crypto.randomUUID(),title:title.trim(),message:message.trim(),url,linkLabel:linkLabel.trim()||'Open link',level,scope,popup:req.body.popup==='on',createdAt:new Date().toISOString(),expiresAt};
+    const alert = {id:crypto.randomUUID(),title:publicText(title.trim()),message:publicText(message.trim()),url,linkLabel:publicText(linkLabel.trim())||'Open link',level,scope,popup:req.body.popup==='on',createdAt:new Date().toISOString(),expiresAt};
     alerts.push(alert);writeAlerts(publicDir,alerts);
     appendLog({time:alert.createdAt,action:'publish-alert',alertId:alert.id});
     onChange();

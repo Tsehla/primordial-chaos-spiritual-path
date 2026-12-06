@@ -31,6 +31,24 @@ test('message URLs preserve surrounding punctuation and display plain text safel
  const input='Read (https://example.com/wiki/Test_(topic)). Also www.example.com/guide?x=1&y=2. <img src=x> javascript:bad()';
  const message={textContent:input,replaceChildren(fragment){this.children=fragment.children;}};
  const document={createDocumentFragment:()=>({children:[],append(...nodes){this.children.push(...nodes);}}),createTextNode:textContent=>({textContent}),createElement:tag=>({tag})};
- vm.runInNewContext(script.slice(start,end),{message,document,URL});assert.equal(message.children.map(n=>n.textContent).join(''),input);
+ vm.runInNewContext(script.slice(start,end),{message,document,URL,SiteLinks:require('../public/script/site-links'),location:{href:'https://example.test/index.html'}});assert.equal(message.children.map(n=>n.textContent).join(''),input);
  const links=message.children.filter(n=>n.tag==='a');assert.equal(links.length,2);assert.equal(links[0].href,'https://example.com/wiki/Test_(topic)');assert.equal(links[1].href,'https://www.example.com/guide?x=1&y=2');for(const link of links){assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');}
+});
+
+test('alert article URLs are saved as portable site-relative links',async()=>{
+ const article='ancient.html?article=reading-entry-example-v2';
+ for(const url of ['http://129.151.160.170:8082/'+article,'https://tsehla.github.io/primordial-chaos-spiritual-path/'+article,article]){
+  assert.equal((await post('/alerts',{...valid,url})).status,303);
+  const data=await(await fetch(base+'/alerts.json')).json();assert.equal(data.alerts.at(-1).url,'./'+article);
+ }
+});
+
+test('publish removes private hosting addresses from all public alert fields before saving',async()=>{
+ const privateURL='http://129.151.160.170:8082/ancient.html?article=reading-private-v2';
+ assert.equal((await post('/alerts',{...valid,title:privateURL,message:'Read '+privateURL,url:privateURL,linkLabel:privateURL})).status,303);
+ const saved=JSON.parse(fs.readFileSync(path.join(temp,'alerts.json'),'utf8')).alerts.at(-1);
+ assert.equal(saved.url,'./ancient.html?article=reading-private-v2');
+ assert.ok(saved.message.includes('https://tsehla.github.io/primordial-chaos-spiritual-path/ancient.html?article=reading-private-v2'));
+ assert.ok(!JSON.stringify(saved).includes('129.151.160.170'));
+ const script=fs.readFileSync(path.join(__dirname,'../public/script/site-links.js'),'utf8');assert.ok(!script.includes('129.151.160.170'));
 });

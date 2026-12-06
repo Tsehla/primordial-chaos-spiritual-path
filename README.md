@@ -20,3 +20,5 @@ Ancient, Direct, and Etc. now show **V2 — Current collection** first and **V1 
 The submission form's **Parent collection** defaults to **V2**. Choose V1 or Both when needed; Top/Bottom applies inside each chosen parent. Submissions to Both share their text and media but have separate stable article links for each version. New versioned submissions do not change old V1 link IDs. The home page is unchanged because it has no article collection.
 
 Alerts recognize HTTP(S) and `www.` links in message text. The admin form also accepts an optional URL and link label; when a URL is supplied the message body is optional. Separate URLs accept HTTP(S), with HTTPS added to a bare domain.
+
+Article URLs in alerts can be pasted from either the server or GitHub Pages, or entered as `ancient.html?article=…`. They open on the reader’s current site and preserve the article ID. External URLs keep their original destination.
