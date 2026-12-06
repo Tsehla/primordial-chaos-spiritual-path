@@ -225,6 +225,19 @@ sidebar.querySelectorAll('nav a').forEach(a=>{const label=document.createElement
 
 const sidebarToggle=document.createElement('button');sidebarToggle.id='reading-sidebar-toggle';sidebarToggle.type='button';sidebarToggle.setAttribute('aria-controls',sidebar.id);
 const brandGroup=document.createElement('div');brandGroup.className='reading-brand-group';const topbar=layout.querySelector('.reading-topbar'),brand=topbar.querySelector('.reading-brand');brand.before(brandGroup);brandGroup.append(brand);shell.append(sidebarToggle);
+const brandLogo=brand.querySelector('.reading-mark');
+if(brandLogo){
+ const logoButton=document.createElement('button');logoButton.type='button';logoButton.id='reading-logo-info';logoButton.setAttribute('aria-label','About the Primordial Chaos logo');brand.before(logoButton);logoButton.append(brandLogo);
+ const logoToast=document.createElement('div');logoToast.id='reading-logo-toast';logoToast.setAttribute('role','status');logoToast.hidden=true;logoToast.innerHTML='<strong>A starry void</strong><p>A dark void, scattered stars, and a blue halo — a symbol of primordial space, possibility, and exploration.</p>';shell.append(logoToast);
+ logoButton.setAttribute('aria-describedby',logoToast.id);
+ let logoTimer;
+ const showLogoToast=()=>{clearTimeout(logoTimer);logoToast.hidden=false;const rect=logoButton.getBoundingClientRect();logoToast.style.left=Math.max(12,Math.min(innerWidth-292,rect.left))+'px';logoToast.style.top=(rect.bottom+14)+'px';};
+ const hideLogoToast=()=>{clearTimeout(logoTimer);logoToast.hidden=true;};
+ logoButton.addEventListener('mouseenter',showLogoToast);logoButton.addEventListener('mouseleave',()=>{logoTimer=setTimeout(hideLogoToast,250);});logoToast.addEventListener('mouseenter',()=>clearTimeout(logoTimer));logoToast.addEventListener('mouseleave',hideLogoToast);
+ logoButton.addEventListener('focus',showLogoToast);logoButton.addEventListener('blur',hideLogoToast);logoButton.onclick=()=>{showLogoToast();logoTimer=setTimeout(hideLogoToast,5500);};
+ document.addEventListener('pointerdown',e=>{if(!logoButton.contains(e.target)&&!logoToast.contains(e.target))hideLogoToast();});addEventListener('keydown',e=>{if(e.key==='Escape')hideLogoToast();});addEventListener('resize',hideLogoToast);addEventListener('scroll',hideLogoToast,{passive:true});
+}
+
 function setSidebar(collapsed){document.documentElement.classList.toggle('reader-sidebar-collapsed',collapsed);sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'Expand navigation':'Collapse navigation');sidebarToggle.title=collapsed?'Expand navigation':'Collapse navigation';sidebarToggle.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(collapsed?'m8 6 6 6-6 6':'m15 6-6 6 6 6')+'"/></svg>';sidebar.inert=false;try{localStorage.setItem(KEY+'-sidebar',String(collapsed));}catch{}}
 let collapsed=false;try{collapsed=localStorage.getItem(KEY+'-sidebar')==='true';}catch{}setSidebar(collapsed);sidebarToggle.onclick=()=>setSidebar(!document.documentElement.classList.contains('reader-sidebar-collapsed'));
 // Clear, consistently drawn shortcuts with keyboard-friendly rail labels.

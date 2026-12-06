@@ -156,7 +156,7 @@ html:not([data-reader-theme=classic]) .reading-sidebar{padding:30px 22px 22px;ba
 .reading-sidebar nav a>span{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid var(--r-line);border-radius:8px;font:10px system-ui,sans-serif;opacity:.7}
 .reading-sidebar nav a:hover{background:color-mix(in srgb,var(--r-card) 65%,transparent)}
 .reading-sidebar nav a[aria-current=page]{border-color:var(--r-line);box-shadow:0 3px 12px #00000005;background:var(--r-card);font-weight:550}
-.reading-sidebar nav a[aria-current=page]>span{background:var(--r-accent);border-color:var(--r-accent);color:var(--r-bg);opacity:1}
+.reading-sidebar nav a[aria-current=page]>span:not(.sidebar-nav-label){background:var(--r-accent);border-color:var(--r-accent);color:var(--r-bg);opacity:1}
 .reading-sidebar nav a[aria-current=page]:after{content:'';width:4px;height:4px;border-radius:50%;background:var(--r-accent);margin-left:auto;flex-shrink:0}
 .reading-sidebar .reading-sidecard{border:1px solid var(--r-line);border-radius:14px;padding:19px 16px;background:linear-gradient(150deg,var(--r-card),color-mix(in srgb,var(--r-card) 65%,var(--r-bg)));box-shadow:0 6px 20px #00000003}
 .reading-sidecard>.reading-eyebrow{font-size:8px;letter-spacing:.16em}
@@ -363,3 +363,21 @@ html.reader-sidebar-collapsed:not([data-reader-theme=classic]) #reading-sidebar-
 #reader-rail-tooltip{position:fixed;z-index:100;background:var(--r-card,#1d2c3d);color:var(--r-fg,#e1eafa);border:1px solid var(--r-line,#34455b);border-radius:8px;padding:7px 11px;box-shadow:0 5px 20px #0003;pointer-events:none;white-space:nowrap;font:11px/1.5 system-ui,sans-serif;max-width:calc(100vw - 90px);overflow:hidden;text-overflow:ellipsis}
 #reader-rail-tooltip[hidden]{display:none}
 @media(max-width:720px){html.reader-sidebar-collapsed:not([data-reader-theme=classic]) #reading-navigation{padding:54px 6px 14px}html.reader-sidebar-collapsed:not([data-reader-theme=classic]) #reading-sidebar-toggle{left:13px;top:88px}html.reader-sidebar-collapsed .reading-sidebar nav a[aria-current=page]:before{left:-7px}}
+
+/* Navigation text stays unpainted; only the number carries the accent. */
+.reading-sidebar nav a>.sidebar-nav-label{background:transparent;color:inherit;line-height:1.5;letter-spacing:0;white-space:normal;overflow-wrap:normal}
+html:not(.reader-sidebar-collapsed) .reading-sidebar nav a{gap:12px;min-height:50px;padding:10px 12px}
+html:not(.reader-sidebar-collapsed) .reading-sidebar nav a[aria-current=page]{background:var(--r-card);border-color:var(--r-line);font-weight:550}
+html:not(.reader-sidebar-collapsed) .reading-sidebar nav a[aria-current=page]>.sidebar-nav-label{background:transparent;color:var(--r-fg)}
+@media(max-width:720px){html:not(.reader-sidebar-collapsed) .reading-sidebar nav a{gap:0;min-height:36px;padding:7px 9px}}
+
+/* The logo explains itself; the adjacent site title remains a Home link. */
+#reading-logo-info{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;transition:filter .2s,transform .2s}
+#reading-logo-info .reading-mark{display:block;width:48px;height:48px;filter:drop-shadow(0 0 8px #759cff20)}
+#reading-logo-info:hover{transform:scale(1.05);filter:drop-shadow(0 0 6px #759cff40)}
+#reading-logo-info:focus-visible{outline:2px solid var(--r-accent);outline-offset:4px}
+#reading-logo-toast{position:fixed;z-index:100;box-sizing:border-box;width:280px;max-width:calc(100vw - 24px);padding:16px 18px;border:1px solid var(--r-line,#34455b);border-radius:12px;background:var(--r-card,#1d2c3d);color:var(--r-fg,#e1eafa);box-shadow:0 12px 35px #0003;font:12px/1.7 system-ui,sans-serif;animation:reader-logo-in .16s ease-out}
+#reading-logo-toast[hidden]{display:none}#reading-logo-toast strong{font:20px/1.3 Georgia,serif;color:var(--r-accent,#b7d5ff)}#reading-logo-toast p{margin:8px 0 0;opacity:.8}
+@keyframes reader-logo-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){#reading-logo-info,#reading-logo-info .reading-mark{width:36px;height:36px}#reading-logo-info{flex-basis:36px}.reading-brand-group{gap:10px}}
+@media(prefers-reduced-motion:reduce){#reading-logo-info{transition:none}#reading-logo-toast{animation:none}}
