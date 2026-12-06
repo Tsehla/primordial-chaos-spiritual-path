@@ -267,6 +267,13 @@ if(important&&noteBox){
  const intro=important.closest('p');if(intro){intro.classList.add('reading-introduction');intro.after(important);intro.querySelectorAll(':scope > br').forEach(br=>br.remove());}
 }
 
+// Home uses one compact navigation bar in every atmosphere.
+if(path==='index.html'){
+ document.documentElement.classList.remove('reader-home-menu-open');
+ document.getElementById('reader-home-menu')?.remove();
+ sidebarToggle.remove();
+ classicPins.onclick=()=>openPinTable();
+}
 addEventListener('hashchange',followHash);pins();if(followHash()){restoring=false;update();}else restore();
 });
 function status(msg){if(window.readerStatus)window.readerStatus(msg);}
